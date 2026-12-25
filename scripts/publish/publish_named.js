@@ -42,6 +42,10 @@ async function main() {
   }
   const base = path.basename(fileArg);
   const state = L.loadState();
+  if (fs.existsSync(path.join(L.CONFIG.paths.work_dir, 'PAUSE.lock'))) {
+    console.error('发布已永久停用（PAUSE.lock，规则 19），先人工移除锁再发');
+    process.exit(3);
+  }
   if (state.paused && !dryRun) {
     console.error(`发布已暂停（${state.paused_reason || 'unknown'}），先人工恢复再发`);
     process.exit(3);
@@ -121,7 +125,15 @@ async function main() {
     });
     if (!item) plan.items.push(slot);
     let movedTo = null;
-    try { movedTo = moveToPublished(video.path); } catch (e) { log(`归档失败：${e.message}`); }
+    // 2026-11-21 宝哥定：已发成片不留档，发布成功就删（配置 delete_after_publish）
+    try {
+      if (L.CONFIG.publish.delete_after_publish) {
+        fs.rmSync(video.path, { force: true });
+        slot.deleted_after_publish = true;
+      } else {
+        movedTo = moveToPublished(video.path);
+      }
+    } catch (e) { log(`归档失败：${e.message}`); }
     slot.moved_to = movedTo;
     state.history.push({
       date, file: video.file, at: slot.published_at,

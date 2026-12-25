@@ -50,19 +50,17 @@
     "add_location": true,
     "attach_product": true,
     "use_hour_profile": true,
-    "queue_weights": {},
+    "queue_weights": {
+      "brandPlays": 0,
+      "priority": 60
+    },
     "brand_min_confidence": 0.9,
     "subtitle_enforce_since": "2026-11-04T19:00:00+08:00",
     "priority_brands": [
-      "茉莉奶白",
-      "肯德基",
-      "霸王茶姬",
-      "苏掌柜藏书羊肉",
-      "CoCo都可",
-      "茶百道",
-      "沪上阿姨"
+      "鸡虾饱饱"
     ],
     "verify_after_publish": true,
+  "delete_after_publish": true,
     "max_retries": 2,
     "subtitle_max_audits": 3,
     "subtitle_round_budget_sec": 600,
@@ -71,7 +69,8 @@
     "prepare_lock_ttl_sec": 14400,
     "upload_timeout_sec": 240,
     "publish_result_timeout_sec": 240,
-    "chromium_path": ""
+    "chromium_path": "",
+    "priority_note": "2026-11-20~11-22 三天加量优先鸡虾饱饱：priority_brands 置顶 + brandPlays 权重临时归零；11-23 恢复（备份 config.json.bak-20261120-jixia-priority）"
   },
   "notify": {
     "desktop": true

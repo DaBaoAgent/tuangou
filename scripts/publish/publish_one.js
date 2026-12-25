@@ -627,6 +627,15 @@ async function publishOne(videoInfo, copy, opts = {}) {
       return { ok: false, reason: 'location-missing', loc, product: prod, check, copyInfo, cover, declaration: decl, settings };
     }
 
+    // 永久停发闸门（2026-11-21 宝哥定，规则 19）：点击发布前重新读盘。
+    // 只要 PAUSE.lock 存在或 state.paused 现值为 true 就中止，避免调度器用早期加载的
+    // state 快照把 paused 覆盖回 false 之后又发一条（15:11 蜀大侠-07 就是这么漏出去的）。
+    const pauseLock = path.join(L.CONFIG.paths.work_dir, 'PAUSE.lock');
+    if (fs.existsSync(pauseLock) || L.loadState().paused === true) {
+      log('PUBLISH_DISABLED PAUSE.lock/state.paused 生效，中止点击发布');
+      return { ok: false, reason: 'publish-disabled', check, copyInfo, cover, loc, product: prod, declaration: decl, settings };
+    }
+
     // 点击底部「发布」。标志位先置位：点击一旦发起，后续任何异常都可能意味着已发布
     clickedPublish = true;
     const publishBtn = page.locator('button', { hasText: /^发布$/ }).last();

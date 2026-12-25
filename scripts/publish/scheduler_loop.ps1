@@ -26,6 +26,9 @@ function Fire($script) {
 }
 
 Say "scheduler_loop start pid=$PID"
+# 永久停发（2026-11-21 宝哥定，规则 19）：PAUSE.lock 存在就直接退出，别再拉 run_due 空转
+$lock = Join-Path $root 'runtime\publish\PAUSE.lock'
+if (Test-Path -LiteralPath $lock) { Say 'scheduler_loop 已停用：PAUSE.lock 存在，规则 19 全停发布'; exit 0 }
 $lastPublish = ''
 $lastPrepare = ''
 $lastStats = ''

@@ -158,6 +158,8 @@ async function main() {
       }
     }
 
+    // 永久停发（2026-11-21，规则 19）：PAUSE.lock 优先于 state.paused，落盘锁不会被 state 回写覆盖
+    if (fs.existsSync(path.join(L.CONFIG.paths.work_dir, 'PAUSE.lock'))) { log('PAUSED: PAUSE.lock（永久停发）'); return; }
     if (state.paused) { log(`PAUSED: ${state.paused_reason}`); return; }
 
     const date = L.todayStr();
@@ -334,8 +336,15 @@ async function main() {
       item.location = result.loc || null;
       item.product = result.product || null;
       // 发布已成功，归档失败不能导致重发：只记日志，作品仍计入历史
-      try { item.moved_to = moveToPublished(video.path); }
-      catch (e) { item.moved_to = null; log(`archive failed: ${e.message}`); }
+      // 2026-11-21 宝哥定：已发成片不留档（delete_after_publish），直接删掉省得被当素材误用
+      try {
+        if (L.CONFIG.publish.delete_after_publish) {
+          fs.rmSync(video.path, { force: true });
+          item.deleted_after_publish = true;
+        } else {
+          item.moved_to = moveToPublished(video.path);
+        }
+      } catch (e) { item.moved_to = null; log(`archive failed: ${e.message}`); }
       state.history.push({
         date, file: video.file, at: item.published_at,
         work_id: result.workId || null, title: copy.title,
